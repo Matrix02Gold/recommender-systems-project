@@ -176,7 +176,7 @@ To reproduce the reported results, use the original MovieLens 1M files, the same
 
 ## Use of AI assistants
 
-ChatGPT (OpenAI) was used for conceptual explanations, assistance with some Python implementation and debugging, script cleanup, automated CSV export, and documentation revisions. The project report includes a separate AI-use statement.
+ChatGPT (OpenAI) was used for conceptual explanations, assistance with some Python implementation and debugging, script cleanup, and documentation revisions. The project report includes a separate AI-use statement.
 
 ## Author
 

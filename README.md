@@ -68,7 +68,6 @@ Both scripts automatically maintain the **same root-level `results.csv`**:
 - `run_all.py` updates Part 1 and 2 rows (including model tuning, final tests, bootstrap and subgroup results).
 - `run_part3.py` updates Part 3 rows while preserving Parts 1 and 2.
 - Rerunning a part **replaces its rows rather than duplicating them**. Running Part 1/2 in `--quick` mode preserves previously saved item-kNN tuning rows.
-- If an existing `results.csv` uses an older column layout, the exporter backs it up as `results_before_automation.csv` before using the new format. This backup is **optional** and not needed for submission after verification.
 
 After a full Parts 1–3 run, the cumulative file contains **74 experiment records** (18 from Part 1, 49 from Part 2 and 7 from Part 3). The scripts also create:
 
@@ -96,7 +95,6 @@ python plot_presentation.py --data-dir data/ml-1m
 
 This produces five PNG figures in `results/figures/`:
 
-- `dataset_characterization.png` — four dataset distributions (slide 2; uses MovieLens raw data)
 - `model_accuracy.png` — final-test NDCG@10 for the six models (slide 5)
 - `model_coverage.png` — final-test catalogue coverage for the six models (slide 5)
 - `sparsity_ablation.png` — NDCG@10 at 100%, 50% and 20% of training data (slide 7)

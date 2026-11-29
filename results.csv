@@ -1,68 +1,75 @@
-part,experiment,split,model,setting,subgroup_dimension,subgroup,training_percent,users,precision_at_10,recall_at_10,ndcg_at_10,catalogue_coverage,ndcg_ci_lower,ndcg_ci_upper,ndcg_difference,self_implemented,selected,random_seed,notes
-1,final_test,test,Most Popular (All),All train ratings; top 10,,,,986,0.1731,0.0482,0.186,0.035,0.1721,0.2005,,No,,42 (bootstrap),Deterministic; 986 test users
-1,final_test,test,Most Popular (Positive),Positive rating >=4; top 10,,,,986,0.1815,0.0533,0.1969,0.0332,0.1827,0.2116,,No,,42 (bootstrap),Strongest ranking accuracy; 986 users
-1,final_test,test,Item-kNN,Adjusted cosine; k=10; shrinkage=5,,,,986,0.1657,0.0498,0.1807,0.18,0.1654,0.195,,No,,42 (bootstrap),Training-observed candidates only; 986 users
-2,final_test,test,Content-based,Genres + decades; year weight=0.5,,,,986,0.0244,0.0077,0.0253,0.4224,0.0205,0.0306,,Yes,,42 (bootstrap),Self-implemented profile matching; 986 users
-2,final_test,test,User-kNN,Cosine similarity; k=10,,,,986,0.062,0.0164,0.0679,0.3477,0.0604,0.0767,,No,,42 (bootstrap),Popularity fallback; 986 users
-2,final_test,test,Hybrid,Content + positive pop; alpha=0.25,,,,986,0.1262,0.0345,0.1386,0.0945,0.1254,0.1504,,No,,42 (bootstrap),Rank blending; 986 users
-1,validation_tuning,validation,Item-kNN,Cosine; k=5; shrinkage=1,,,,490,0.0722,0.0354,0.0844,0.2583,,,,,No,,
-1,validation_tuning,validation,Item-kNN,Cosine; k=10; shrinkage=1,,,,490,0.0667,0.0314,0.0769,0.3062,,,,,No,,
-1,validation_tuning,validation,Item-kNN,Cosine; k=20; shrinkage=1,,,,490,0.0584,0.0304,0.0669,0.3361,,,,,No,,
-1,validation_tuning,validation,Item-kNN,Cosine; k=50; shrinkage=1,,,,490,0.0486,0.025,0.056,0.3621,,,,,No,,
-1,validation_tuning,validation,Item-kNN,Cosine; k=100; shrinkage=1,,,,490,0.0298,0.0148,0.0316,0.3572,,,,,No,,
-1,validation_tuning,validation,Item-kNN,Adjusted cosine; k=5; shrinkage=1,,,,490,0.0906,0.044,0.1044,0.1646,,,,,No,,
-1,validation_tuning,validation,Item-kNN,Adjusted cosine; k=10; shrinkage=1,,,,490,0.0935,0.0599,0.1149,0.172,,,,,No,,
-1,validation_tuning,validation,Item-kNN,Adjusted cosine; k=20; shrinkage=1,,,,490,0.0904,0.0493,0.1048,0.1901,,,,,No,,
-1,validation_tuning,validation,Item-kNN,Adjusted cosine; k=10; shrinkage=0,,,,490,0.0269,0.0231,0.0299,0.3374,,,,,No,,
-1,validation_tuning,validation,Item-kNN,Adjusted cosine; k=10; shrinkage=0.1,,,,490,0.0616,0.0404,0.0798,0.2951,,,,,No,,
-1,validation_tuning,validation,Item-kNN,Adjusted cosine; k=10; shrinkage=0.5,,,,490,0.0841,0.0536,0.1046,0.2019,,,,,No,,
-1,validation_tuning,validation,Item-kNN,Adjusted cosine; k=10; shrinkage=2,,,,490,0.099,0.0627,0.1216,0.1473,,,,,No,,
-1,validation_tuning,validation,Item-kNN,Adjusted cosine; k=10; shrinkage=5,,,,490,0.1031,0.0595,0.1229,0.129,,,,,Yes,,
-1,validation,validation,Most Popular (Positive),Variant,,,,Users,Precision@10,Recall@10,NDCG@10,Catalogue coverage,,,,,,,Notes
-1,validation,validation,Most Popular (All),All ratings,,,,490,0.1035,0.0442,0.117,0.0335,,,,,,,Global popularity ranking.
-2,validation_tuning,validation,Content-based,Year weight = 0.0,,,,490,0.0171,0.0039,0.0183,0.2418,,,,,No,,Genres only
-2,validation_tuning,validation,Content-based,Year weight = 0.5,,,,490,0.0153,0.0107,0.0188,0.3381,,,,,Yes,,Selected maximum NDCG
-2,validation_tuning,validation,Content-based,Year weight = 1.0,,,,490,0.0135,0.0064,0.016,0.3384,,,,,No,,
-2,validation_tuning,validation,User-kNN,Neighbours = 10,,,,490,0.032,0.0077,0.0358,0.2702,,,,,Yes,,Selected maximum NDCG
-2,validation_tuning,validation,User-kNN,Neighbours = 20,,,,490,0.0196,0.0044,0.0196,0.2807,,,,,No,,
-2,validation_tuning,validation,User-kNN,Neighbours = 50,,,,490,0.012,0.0043,0.0139,0.2843,,,,,No,,
-2,validation_tuning,validation,Hybrid,Alpha = 0.25,,,,490,0.08,0.0345,0.0893,0.0852,,,,,Yes,,Selected maximum NDCG
-2,validation_tuning,validation,Hybrid,Alpha = 0.50,,,,490,0.0667,0.0276,0.075,0.1164,,,,,No,,
-2,validation_tuning,validation,Hybrid,Alpha = 0.75,,,,490,0.0539,0.022,0.0633,0.1594,,,,,No,,
-2,disaggregated,test,Most Popular (All),<=147 ratings (494 users),Training user activity,Low,,494,,,0.2004,,,,,,,,Only NDCG@10 calculated in subgroup analysis
-2,disaggregated,test,Most Popular (All),>147 ratings (492 users),Training user activity,High,,492,,,0.1715,,,,,,,,Only NDCG@10 calculated in subgroup analysis
-2,disaggregated,test,Most Popular (Positive),<=147 ratings (494 users),Training user activity,Low,,494,,,0.2129,,,,,,,,Only NDCG@10 calculated in subgroup analysis
-2,disaggregated,test,Most Popular (Positive),>147 ratings (492 users),Training user activity,High,,492,,,0.1809,,,,,,,,Only NDCG@10 calculated in subgroup analysis
-2,disaggregated,test,Item-kNN,<=147 ratings (494 users),Training user activity,Low,,494,,,0.1856,,,,,,,,Only NDCG@10 calculated in subgroup analysis
-2,disaggregated,test,Item-kNN,>147 ratings (492 users),Training user activity,High,,492,,,0.1758,,,,,,,,Only NDCG@10 calculated in subgroup analysis
-2,disaggregated,test,Content-based,<=147 ratings (494 users),Training user activity,Low,,494,,,0.0292,,,,,,,,Only NDCG@10 calculated in subgroup analysis
-2,disaggregated,test,Content-based,>147 ratings (492 users),Training user activity,High,,492,,,0.0214,,,,,,,,Only NDCG@10 calculated in subgroup analysis
-2,disaggregated,test,User-kNN,<=147 ratings (494 users),Training user activity,Low,,494,,,0.0948,,,,,,,,Only NDCG@10 calculated in subgroup analysis
-2,disaggregated,test,User-kNN,>147 ratings (492 users),Training user activity,High,,492,,,0.041,,,,,,,,Only NDCG@10 calculated in subgroup analysis
-2,disaggregated,test,Hybrid,<=147 ratings (494 users),Training user activity,Low,,494,,,0.1537,,,,,,,,Only NDCG@10 calculated in subgroup analysis
-2,disaggregated,test,Hybrid,>147 ratings (492 users),Training user activity,High,,492,,,0.1235,,,,,,,,Only NDCG@10 calculated in subgroup analysis
-2,disaggregated,test,Most Popular (Positive),First half by median test timestamp; 752 users,Test period,Early,,752,,,0.1281,,,,,,,,Only NDCG@10 calculated; not same user set as late
-2,disaggregated,test,Most Popular (Positive),Second half by median test timestamp; 692 users,Test period,Late,,692,,,0.147,,,,,,,,Only NDCG@10 calculated; not same user set as early
-2,disaggregated,test,Item-kNN,First half by median test timestamp; 752 users,Test period,Early,,752,,,0.114,,,,,,,,Only NDCG@10 calculated; not same user set as late
-2,disaggregated,test,Item-kNN,Second half by median test timestamp; 692 users,Test period,Late,,692,,,0.1415,,,,,,,,Only NDCG@10 calculated; not same user set as early
-2,disaggregated,test,Hybrid,First half by median test timestamp; 752 users,Test period,Early,,752,,,0.0927,,,,,,,,Only NDCG@10 calculated; not same user set as late
-2,disaggregated,test,Hybrid,Second half by median test timestamp; 692 users,Test period,Late,,692,,,0.1013,,,,,,,,Only NDCG@10 calculated; not same user set as early
-2,sparsity,test,Most Popular (All),100% of train interactions,,,100,896,,,0.1821,,,,,,,42,896 common test users; only NDCG@10 recorded
-2,sparsity,test,Most Popular (All),50% of train interactions,,,50,896,,,0.1023,,,,,,,42,896 common test users; only NDCG@10 recorded
-2,sparsity,test,Most Popular (All),20% of train interactions,,,20,896,,,0.0791,,,,,,,42,896 common test users; only NDCG@10 recorded
-2,sparsity,test,Most Popular (Positive),100% of train interactions,,,100,896,,,0.1927,,,,,,,42,896 common test users; only NDCG@10 recorded
-2,sparsity,test,Most Popular (Positive),50% of train interactions,,,50,896,,,0.1108,,,,,,,42,896 common test users; only NDCG@10 recorded
-2,sparsity,test,Most Popular (Positive),20% of train interactions,,,20,896,,,0.0878,,,,,,,42,896 common test users; only NDCG@10 recorded
-2,sparsity,test,Item-kNN,100% of train interactions,,,100,896,,,0.1761,,,,,,,42,896 common test users; only NDCG@10 recorded
-2,sparsity,test,Item-kNN,50% of train interactions,,,50,896,,,0.1008,,,,,,,42,896 common test users; only NDCG@10 recorded
-2,sparsity,test,Item-kNN,20% of train interactions,,,20,896,,,0.0323,,,,,,,42,896 common test users; only NDCG@10 recorded
-2,sparsity,test,Content-based,100% of train interactions,,,100,896,,,0.024,,,,,,,42,896 common test users; only NDCG@10 recorded
-2,sparsity,test,Content-based,50% of train interactions,,,50,896,,,0.0216,,,,,,,42,896 common test users; only NDCG@10 recorded
-2,sparsity,test,Content-based,20% of train interactions,,,20,896,,,0.0219,,,,,,,42,896 common test users; only NDCG@10 recorded
-2,sparsity,test,User-kNN,100% of train interactions,,,100,896,,,0.0612,,,,,,,42,896 common test users; only NDCG@10 recorded
-2,sparsity,test,User-kNN,50% of train interactions,,,50,896,,,0.0714,,,,,,,42,896 common test users; only NDCG@10 recorded
-2,sparsity,test,User-kNN,20% of train interactions,,,20,896,,,0.0648,,,,,,,42,896 common test users; only NDCG@10 recorded
-2,sparsity,test,Hybrid,100% of train interactions,,,100,896,,,0.1336,,,,,,,42,896 common test users; only NDCG@10 recorded
-2,sparsity,test,Hybrid,50% of train interactions,,,50,896,,,0.0922,,,,,,,42,896 common test users; only NDCG@10 recorded
-2,sparsity,test,Hybrid,20% of train interactions,,,20,896,,,0.087,,,,,,,42,896 common test users; only NDCG@10 recorded
-2,paired_bootstrap,test,Most Popular (Positive) - Item-kNN,Paired mean difference in NDCG@10; positive-popularity minus item-kNN,,,,986,,,,,0.0053,0.0275,0.0162,,,42,95% paired bootstrap interval; 1000 resamples
+part,experiment,split,model,settings,group,users_evaluated,precision@10,recall@10,ndcg@10,coverage,ndcg_ci_low,ndcg_ci_high,ild,gini,calibration_error,mean_ndcg_diff,diff_ci_low,diff_ci_high,notes
+Part 1,popularity_validation,validation,Most Popular (All),,,490,0.10346938775510205,0.044187102401980774,0.11700851729291144,0.03347926860674736,,,,,,,,,
+Part 1,popularity_validation,validation,Most Popular (Positive),,,490,0.11204081632653061,0.04759702977799516,0.12432217708578017,0.031161473087818695,,,,,,,,,
+Part 1,item_knn_tuning,validation,Item-kNN,method=cosine;k=5;shrinkage=1.0,,490,0.07224489795918367,0.0353687541741065,0.08440156899946685,0.25830543394282773,,,,,,,,,
+Part 1,item_knn_tuning,validation,Item-kNN,method=cosine;k=10;shrinkage=1.0,,490,0.06673469387755103,0.03138650055490661,0.07692082531416791,0.3062065413340201,,,,,,,,,
+Part 1,item_knn_tuning,validation,Item-kNN,method=cosine;k=20;shrinkage=1.0,,490,0.058367346938775516,0.030433206182601456,0.06694083779010274,0.3360803502446562,,,,,,,,,
+Part 1,item_knn_tuning,validation,Item-kNN,method=cosine;k=50;shrinkage=1.0,,490,0.04857142857142857,0.024952085132826443,0.0560080139828774,0.3620911666237445,,,,,,,,,
+Part 1,item_knn_tuning,validation,Item-kNN,method=cosine;k=100;shrinkage=1.0,,490,0.02979591836734694,0.014813743953429296,0.03163138033653523,0.3571980427504507,,,,,,,,,
+Part 1,item_knn_tuning,validation,Item-kNN,method=adjusted_cosine;k=5;shrinkage=1.0,,490,0.09061224489795919,0.044035220649788605,0.10438927688712109,0.1645634818439351,,,,,,,,,
+Part 1,item_knn_tuning,validation,Item-kNN,method=adjusted_cosine;k=10;shrinkage=1.0,,490,0.09346938775510205,0.05994918836011045,0.11485921450549719,0.17203193407159412,,,,,,,,,
+Part 1,item_knn_tuning,validation,Item-kNN,method=adjusted_cosine;k=20;shrinkage=1.0,,490,0.09040816326530611,0.04925070944747661,0.10483993581069291,0.1900592325521504,,,,,,,,,
+Part 1,item_knn_tuning,validation,Item-kNN,method=adjusted_cosine;k=10;shrinkage=0.0,,490,0.026938775510204085,0.02305976721893898,0.029924146070454308,0.3373680144218388,,,,,,,,,
+Part 1,item_knn_tuning,validation,Item-kNN,method=adjusted_cosine;k=10;shrinkage=0.1,,490,0.061632653061224486,0.040369684906169746,0.07979638175123474,0.2951326294102498,,,,,,,,,
+Part 1,item_knn_tuning,validation,Item-kNN,method=adjusted_cosine;k=10;shrinkage=0.5,,490,0.08408163265306123,0.05359485811752277,0.1045554871000289,0.20190574298223024,,,,,,,,,
+Part 1,item_knn_tuning,validation,Item-kNN,method=adjusted_cosine;k=10;shrinkage=2.0,,490,0.09897959183673469,0.06266562929872418,0.1216296705793188,0.14730878186968838,,,,,,,,,
+Part 1,item_knn_tuning,validation,Item-kNN,method=adjusted_cosine;k=10;shrinkage=5.0,,490,0.10306122448979592,0.059463217474817164,0.12294285641919935,0.1290239505536956,,,,,,,,,
+Part 1,final_test,test,Most Popular (All),,,986,0.17312373225152128,0.04818248729446092,0.185970155125857,0.03502446561936647,0.17205062920879644,0.20054272541210696,,,,,,,
+Part 1,final_test,test,Most Popular (Positive),,,986,0.1815415821501014,0.05332174309272146,0.19693079222696766,0.033221735771310844,0.1827245737070358,0.21159665495693228,,,,,,,
+Part 1,final_test,test,Item-kNN,method=adjusted_cosine;k=10;shrinkage=5.0,,986,0.16572008113590264,0.04979941514688709,0.18071109247382916,0.1800154519701262,0.16541025574909657,0.19504113370845005,,,,,,,
+Part 2,content_tuning,validation,Content-based,year_weight=0.0,,490,0.017142857142857144,0.0038599332055596625,0.018329916336512497,0.24182333247489055,,,,,,,,,
+Part 2,content_tuning,validation,Content-based,year_weight=0.5,,490,0.015306122448979591,0.010696721995813991,0.018786359812282976,0.33814061292814834,,,,,,,,,
+Part 2,content_tuning,validation,Content-based,year_weight=1.0,,490,0.013469387755102043,0.006436216224206802,0.01596637726412619,0.33839814576358485,,,,,,,,,
+Part 2,user_knn_tuning,validation,User-kNN,k=10,,490,0.032040816326530615,0.007717514458333841,0.03578017643284094,0.27015194437290757,,,,,,,,,
+Part 2,user_knn_tuning,validation,User-kNN,k=20,,490,0.019591836734693877,0.004394927878679399,0.019579206501628574,0.2807107906258048,,,,,,,,,
+Part 2,user_knn_tuning,validation,User-kNN,k=50,,490,0.012040816326530613,0.004261719659872368,0.013915140448944421,0.28431625032191604,,,,,,,,,
+Part 2,hybrid_tuning,validation,Hybrid,alpha=0.25,,490,0.08,0.03445673217008862,0.08926197972119218,0.08524336852948751,,,,,,,,,
+Part 2,hybrid_tuning,validation,Hybrid,alpha=0.5,,490,0.06673469387755103,0.027584169250370588,0.07499982448335867,0.1164048416173062,,,,,,,,,
+Part 2,hybrid_tuning,validation,Hybrid,alpha=0.75,,490,0.05387755102040817,0.02199257041097393,0.0632586577588404,0.15941282513520474,,,,,,,,,
+Part 2,final_test,test,Content-based,year_weight=0.5,,986,0.0244421906693712,0.007669245124480051,0.025283472577813625,0.4223538501158898,0.020507808683810108,0.03059142144892207,,,,,,,
+Part 2,final_test,test,User-kNN,k=10,,986,0.061967545638945236,0.016354183627595997,0.06792598015430903,0.3476693278392995,0.06037450753356492,0.07666850572805955,,,,,,,
+Part 2,final_test,test,Hybrid,alpha=0.25,,986,0.1261663286004057,0.03448861130996484,0.13862768701812442,0.09451455060520217,0.12540003543702247,0.15038468693590185,,,,,,,
+Part 2,paired_bootstrap,test,Most Popular (Positive) minus Item-kNN,seed=42;bootstrap_samples=1000,,986,,,,,,,,,,0.016219699753138472,0.005290423554020518,0.027472275518450873,Paired per-user NDCG@10 difference; 95% bootstrap confidence interval
+Part 2,activity_subgroup,test,Most Popular (All),activity_median=147.0,low_activity,494,,,0.2003834586352553,,,,,,,,,,
+Part 2,activity_subgroup,test,Most Popular (All),activity_median=147.0,high_activity,492,,,0.17149826095178633,,,,,,,,,,
+Part 2,activity_subgroup,test,Most Popular (Positive),activity_median=147.0,low_activity,494,,,0.21286696934036772,,,,,,,,,,
+Part 2,activity_subgroup,test,Most Popular (Positive),activity_median=147.0,high_activity,492,,,0.18092983390578957,,,,,,,,,,
+Part 2,activity_subgroup,test,Item-kNN,activity_median=147.0,low_activity,494,,,0.18562214778788982,,,,,,,,,,
+Part 2,activity_subgroup,test,Item-kNN,activity_median=147.0,high_activity,492,,,0.1757800735202805,,,,,,,,,,
+Part 2,activity_subgroup,test,Content-based,activity_median=147.0,low_activity,494,,,0.029199026983124935,,,,,,,,,,
+Part 2,activity_subgroup,test,Content-based,activity_median=147.0,high_activity,492,,,0.021352001284675848,,,,,,,,,,
+Part 2,activity_subgroup,test,User-kNN,activity_median=147.0,low_activity,494,,,0.09478277437011114,,,,,,,,,,
+Part 2,activity_subgroup,test,User-kNN,activity_median=147.0,high_activity,492,,,0.040960011978280114,,,,,,,,,,
+Part 2,activity_subgroup,test,Hybrid,activity_median=147.0,low_activity,494,,,0.15371780218724174,,,,,,,,,,
+Part 2,activity_subgroup,test,Hybrid,activity_median=147.0,high_activity,492,,,0.12347622991742527,,,,,,,,,,
+Part 2,test_period_subgroup,test,Most Popular (Positive),,early,752,,,0.12810459371206204,,,,,,,,,,Test split divided at median timestamp
+Part 2,test_period_subgroup,test,Item-kNN,,early,752,,,0.1140247267521105,,,,,,,,,,Test split divided at median timestamp
+Part 2,test_period_subgroup,test,Hybrid,,early,752,,,0.0927467038870193,,,,,,,,,,Test split divided at median timestamp
+Part 2,test_period_subgroup,test,Most Popular (Positive),,late,692,,,0.1469619105494351,,,,,,,,,,Test split divided at median timestamp
+Part 2,test_period_subgroup,test,Item-kNN,,late,692,,,0.1415130446383322,,,,,,,,,,Test split divided at median timestamp
+Part 2,test_period_subgroup,test,Hybrid,,late,692,,,0.10125719723577309,,,,,,,,,,Test split divided at median timestamp
+Part 2,sparsity_ablation,test,Popular All,train_fraction=1.0;seed=42,,896,,,0.18205676173769933,,,,,,,,,,Same common eligible test users across train fractions
+Part 2,sparsity_ablation,test,Popular Positive,train_fraction=1.0;seed=42,,896,,,0.19267488524840298,,,,,,,,,,Same common eligible test users across train fractions
+Part 2,sparsity_ablation,test,Item-kNN,train_fraction=1.0;seed=42,,896,,,0.1761013217204488,,,,,,,,,,Same common eligible test users across train fractions
+Part 2,sparsity_ablation,test,Content-based,train_fraction=1.0;seed=42,,896,,,0.023963741362644456,,,,,,,,,,Same common eligible test users across train fractions
+Part 2,sparsity_ablation,test,User-kNN,train_fraction=1.0;seed=42,,896,,,0.06117858880442627,,,,,,,,,,Same common eligible test users across train fractions
+Part 2,sparsity_ablation,test,Hybrid,train_fraction=1.0;seed=42,,896,,,0.1335586623396421,,,,,,,,,,Same common eligible test users across train fractions
+Part 2,sparsity_ablation,test,Popular All,train_fraction=0.5;seed=42,,896,,,0.10234590580272125,,,,,,,,,,Same common eligible test users across train fractions
+Part 2,sparsity_ablation,test,Popular Positive,train_fraction=0.5;seed=42,,896,,,0.11075795894811245,,,,,,,,,,Same common eligible test users across train fractions
+Part 2,sparsity_ablation,test,Item-kNN,train_fraction=0.5;seed=42,,896,,,0.10084850831526582,,,,,,,,,,Same common eligible test users across train fractions
+Part 2,sparsity_ablation,test,Content-based,train_fraction=0.5;seed=42,,896,,,0.021620124644920347,,,,,,,,,,Same common eligible test users across train fractions
+Part 2,sparsity_ablation,test,User-kNN,train_fraction=0.5;seed=42,,896,,,0.07138349548246609,,,,,,,,,,Same common eligible test users across train fractions
+Part 2,sparsity_ablation,test,Hybrid,train_fraction=0.5;seed=42,,896,,,0.09216207628467997,,,,,,,,,,Same common eligible test users across train fractions
+Part 2,sparsity_ablation,test,Popular All,train_fraction=0.2;seed=42,,896,,,0.07909905879848515,,,,,,,,,,Same common eligible test users across train fractions
+Part 2,sparsity_ablation,test,Popular Positive,train_fraction=0.2;seed=42,,896,,,0.08778879279524489,,,,,,,,,,Same common eligible test users across train fractions
+Part 2,sparsity_ablation,test,Item-kNN,train_fraction=0.2;seed=42,,896,,,0.03228055986188542,,,,,,,,,,Same common eligible test users across train fractions
+Part 2,sparsity_ablation,test,Content-based,train_fraction=0.2;seed=42,,896,,,0.021919397581974556,,,,,,,,,,Same common eligible test users across train fractions
+Part 2,sparsity_ablation,test,User-kNN,train_fraction=0.2;seed=42,,896,,,0.06477538025163154,,,,,,,,,,Same common eligible test users across train fractions
+Part 2,sparsity_ablation,test,Hybrid,train_fraction=0.2;seed=42,,896,,,0.08699726158481055,,,,,,,,,,Same common eligible test users across train fractions
+Part 3,mmr_lambda_sweep,validation,MMR (Popular Positive),lambda=0.0;candidate_pool=500,,490,0.06448979591836734,0.030256988216577466,0.08786735180230351,0.06129281483389132,,,0.9828211071015102,0.9866071362874276,0.5309113281240775,,,,MMR genre cosine distance; base=positive popularity; 10 recommended items
+Part 3,mmr_lambda_sweep,validation,MMR (Popular Positive),lambda=0.25;candidate_pool=500,,490,0.06857142857142857,0.02882287622693452,0.08998789114955379,0.053824362606232294,,,0.9793864048531449,0.9880289277699232,0.5234293327305835,,,,MMR genre cosine distance; base=positive popularity; 10 recommended items
+Part 3,mmr_lambda_sweep,validation,MMR (Popular Positive),lambda=0.5;candidate_pool=500,,490,0.08061224489795918,0.033808216923090405,0.10035998323371915,0.04712850888488282,,,0.9557086932777846,0.9894170823106476,0.5046803597142986,,,,MMR genre cosine distance; base=positive popularity; 10 recommended items
+Part 3,mmr_lambda_sweep,validation,MMR (Popular Positive),lambda=0.75;candidate_pool=500,,490,0.10938775510204082,0.04852882688151495,0.12492383746655987,0.03811485964460469,,,0.7724809439811476,0.9904990355658101,0.43544446877803694,,,,MMR genre cosine distance; base=positive popularity; 10 recommended items
+Part 3,mmr_lambda_sweep,validation,MMR (Popular Positive),lambda=1.0;candidate_pool=500,,490,0.11204081632653061,0.04759702977799516,0.12432217708578017,0.031161473087818695,,,0.6807579764682581,0.9909738420220007,0.47224158074948525,,,,MMR genre cosine distance; base=positive popularity; 10 recommended items
+Part 3,final_test,test,MMR (Popular Positive),lambda=1.0;candidate_pool=500,,986,0.1815415821501014,0.05332174309272146,0.19693079222696766,0.033221735771310844,,,0.6807646475588004,0.9915955491221682,0.4775237429866918,,,,MMR genre cosine distance; base=positive popularity; 10 recommended items
+Part 3,final_test,test,MMR (Popular Positive),lambda=0.75;candidate_pool=500,,986,0.18022312373225152,0.052497227424283456,0.19601778242897794,0.04275045068246201,,,0.7704004169345803,0.9911687132604334,0.44227160680241706,,,,MMR genre cosine distance; base=positive popularity; 10 recommended items

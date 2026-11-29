@@ -1,5 +1,6 @@
 import argparse
 import numpy as np
+from src.results_export import accuracy_row, save_results
 from src.baselines import most_popular, recommend_most_popular
 from src.data_analysis import (
     analyze_dataset,
@@ -43,6 +44,7 @@ def main():
     parser.add_argument("--data-dir", required=True)
     parser.add_argument("--quick", action="store_true")
     args = parser.parse_args()
+    csv_rows = []  # Automatically collect every Part 1/2 experiment.
 
     # 1. Load, explore and split the data
     ratings, movies, users = load_movielens(args.data_dir)
@@ -75,7 +77,9 @@ def main():
 
     print("\nPOPULARITY — VALIDATION")
     for name, ranking in popularity_models.items():
-        show_results(name, evaluate(popular_recommender(ranking), validation))
+        results = evaluate(popular_recommender(ranking), validation)
+        show_results(name, results)
+        csv_rows.append(accuracy_row("Part 1", "popularity_validation", "validation", name, results))
 
     # 3. Item-kNN tuning (skipped with --quick)
     matrices, tuning_results = {}, {}
@@ -96,6 +100,10 @@ def main():
             results = evaluate(recommender, validation)
             tuning_results[(method, neighbors, shrinkage)] = results
             show_results(f"{method}, k={neighbors}, shrinkage={shrinkage}", results)
+            csv_rows.append(accuracy_row(
+                "Part 1", "item_knn_tuning", "validation", "Item-kNN", results,
+                settings=f"method={method};k={neighbors};shrinkage={shrinkage}",
+            ))
 
     if args.quick:
         best = ("adjusted_cosine", 10, 5.0)
@@ -119,10 +127,15 @@ def main():
         results = evaluate(popular_recommender(ranking), test)
         test_results[name] = results
         show_results(name, results)
+        csv_rows.append(accuracy_row("Part 1", "final_test", "test", name, results))
 
     results = evaluate(final_knn, test)
     test_results["Item-kNN"] = results
     show_results("Item-kNN", results)
+    csv_rows.append(accuracy_row(
+        "Part 1", "final_test", "test", "Item-kNN", results,
+        settings=f"method={method};k={neighbors};shrinkage={shrinkage}",
+    ))
 
     # 5. Content-based tuning
     print("\nCONTENT-BASED — VALIDATION")
@@ -137,6 +150,10 @@ def main():
         content_results[year_weight] = results
         content_models[year_weight] = model
         show_results(f"Content-based, year_weight={year_weight}", results)
+        csv_rows.append(accuracy_row(
+            "Part 2", "content_tuning", "validation", "Content-based", results,
+            settings=f"year_weight={year_weight}",
+        ))
 
     best_year_weight = max(
         content_results, key=lambda weight: content_results[weight]["ndcg@10"]
@@ -157,6 +174,10 @@ def main():
         results = evaluate(user_recommend, validation)
         user_knn_results[neighbors] = results
         show_results(f"User-kNN, k={neighbors}", results)
+        csv_rows.append(accuracy_row(
+            "Part 2", "user_knn_tuning", "validation", "User-kNN", results,
+            settings=f"k={neighbors}",
+        ))
 
     best_user_k = max(
         user_knn_results, key=lambda k: user_knn_results[k]["ndcg@10"]
@@ -177,6 +198,10 @@ def main():
         results = evaluate(hybrid_recommend, validation)
         hybrid_results[alpha] = results
         show_results(f"Hybrid, alpha={alpha}", results)
+        csv_rows.append(accuracy_row(
+            "Part 2", "hybrid_tuning", "validation", "Hybrid", results,
+            settings=f"alpha={alpha}",
+        ))
 
     best_hybrid_alpha = max(
         hybrid_results, key=lambda a: hybrid_results[a]["ndcg@10"]
@@ -209,12 +234,23 @@ def main():
         results = evaluate(recommender, test)
         test_results[name] = results
         show_results(name, results)
+        setting = (
+            f"year_weight={best_year_weight}" if name == "Content-based" else
+            f"k={best_user_k}" if name == "User-kNN" else
+            f"alpha={best_hybrid_alpha}"
+        )
+        csv_rows.append(accuracy_row(
+            "Part 2", "final_test", "test", name, results, settings=setting,
+        ))
 
     # 9. Bootstrap confidence intervals and paired comparison
     print("\n95% CONFIDENCE INTERVALS — NDCG@10")
     for name, results in test_results.items():
         low, high = bootstrap_ci(results["per_user_ndcg"])
         print(f"{name}: {results['ndcg@10']:.4f} [{low:.4f}, {high:.4f}]")
+        record = next(r for r in csv_rows if r["experiment"] == "final_test" and r["model"] == name)
+        record["ndcg_ci_low"] = low
+        record["ndcg_ci_high"] = high
 
     popular = test_results["Most Popular (Positive)"]["per_user_ndcg"]
     item_knn = test_results["Item-kNN"]["per_user_ndcg"]
@@ -223,6 +259,15 @@ def main():
     print("\nPaired NDCG difference: Popular Positive - Item-kNN")
     print(f"Mean difference: {np.mean(list(differences.values())):.4f}")
     print(f"95% CI: [{low:.4f}, {high:.4f}]")
+    csv_rows.append({
+        "part": "Part 2", "experiment": "paired_bootstrap", "split": "test",
+        "model": "Most Popular (Positive) minus Item-kNN",
+        "settings": "seed=42;bootstrap_samples=1000",
+        "users_evaluated": len(differences),
+        "mean_ndcg_diff": float(np.mean(list(differences.values()))),
+        "diff_ci_low": low, "diff_ci_high": high,
+        "notes": "Paired per-user NDCG@10 difference; 95% bootstrap confidence interval",
+    })
 
     # 10. Low- versus high-activity users
     print("\nUSER ACTIVITY ANALYSIS")
@@ -242,6 +287,13 @@ def main():
         print(f"\n{name}")
         print(f"Low activity ({len(low_activity)} users): {np.mean(low_activity):.4f}")
         print(f"High activity ({len(high_activity)} users): {np.mean(high_activity):.4f}")
+        for group_label, values in (("low_activity", low_activity), ("high_activity", high_activity)):
+            csv_rows.append({
+                "part": "Part 2", "experiment": "activity_subgroup", "split": "test",
+                "model": name, "settings": f"activity_median={threshold}",
+                "group": group_label, "users_evaluated": len(values),
+                "ndcg@10": float(np.mean(values)),
+            })
 
     # 11. Early versus late test interactions
     print("\nEARLY VS LATE TEST ANALYSIS")
@@ -266,6 +318,13 @@ def main():
                 f"{name}: Users={results['users_evaluated']}, "
                 f"NDCG@10={results['ndcg@10']:.4f}"
             )
+            csv_rows.append({
+                "part": "Part 2", "experiment": "test_period_subgroup", "split": "test",
+                "model": name, "group": period.lower(),
+                "users_evaluated": results["users_evaluated"],
+                "ndcg@10": results["ndcg@10"],
+                "notes": "Test split divided at median timestamp",
+            })
 
     # 12. Sparsity ablation: 100%, 50%, 20% of training interactions
     print("\nSPARSITY ABLATION")
@@ -322,10 +381,24 @@ def main():
                 f"{name}: NDCG@10={result['ndcg@10']:.4f}, "
                 f"Users={result['users_evaluated']}"
             )
+            csv_rows.append({
+                "part": "Part 2", "experiment": "sparsity_ablation", "split": "test",
+                "model": name, "settings": f"train_fraction={fraction};seed=42",
+                "users_evaluated": result["users_evaluated"],
+                "ndcg@10": result["ndcg@10"],
+                "notes": "Same common eligible test users across train fractions",
+            })
 
         print("Model ranking:")
         for name in sorted(scores, key=scores.get, reverse=True):
             print(f"  {name}: {scores[name]:.4f}")
+
+    if args.quick:
+        print("NOTE: --quick skips Part 1 kNN tuning (previously saved tuning rows are kept).")
+    save_results(
+        csv_rows, updated_parts={"Part 1", "Part 2"}, csv_path="results.csv",
+        keep_experiments={("Part 1", "item_knn_tuning")} if args.quick else None,
+    )
 
 
 if __name__ == "__main__":

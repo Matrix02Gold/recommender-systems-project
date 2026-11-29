@@ -1,18 +1,15 @@
 # Recommender Systems — MovieLens 1M
 
-Individual course project for **Recommender Systems** at Tampere University.
-
-This repository contains the **Part 1** implementation: dataset exploration, chronological splitting, two popularity baselines, item-based k-nearest-neighbour (kNN) collaborative filtering, and Top-10 evaluation. The repository will be extended in Parts 2 and 3.
+Individual course project for **Recommender Systems** at Tampere University. The project covers **Parts 1, 2, and 3 (Track A: Diversity and Popularity Bias)**, using the MovieLens 1M dataset. It compares six recommenders and studies how MMR re-ranking changes accuracy, diversity, catalogue coverage and popularity concentration.
 
 ## Dataset
 
-The project uses the [MovieLens 1M dataset](https://grouplens.org/datasets/movielens/1m/) from GroupLens:
+The [MovieLens 1M dataset](https://grouplens.org/datasets/movielens/1m/) contains:
 
-- 6,040 users and 3,883 catalogue movies
-- 1,000,209 ratings on a 1–5 scale
-- 4.26% user–item matrix density (95.74% sparsity)
+- **6,040 users**, **3,883 catalogue movies**, and **1,000,209 ratings** on a 1–5 scale.
+- **4.26% density** (95.74% sparsity) in the user–item matrix.
 
-Download and extract MovieLens 1M so that the project contains:
+Download and extract MovieLens 1M into the following local directory:
 
 ```text
 data/
@@ -22,12 +19,11 @@ data/
     └── users.dat
 ```
 
-The dataset is not committed to the repository.
+The dataset is **not included in the repository**.
 
-## Setup
-Use **Python 3.13** (the project was checked with Python 3.13.5). The direct dependencies and their pinned versions are listed in `requirements.txt`.
+## Installation
 
-Run these commands from the repository root. On Windows PowerShell:
+The project was developed with **Python 3.13** (checked with Python 3.13.5). Dependencies are listed in `requirements.txt`. From the repository root, on Windows PowerShell:
 
 ```powershell
 py -m venv .venv
@@ -35,98 +31,111 @@ py -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
-If you already have a working `.venv`, activate it and install the requirements; you do not need to recreate it.
+If `.venv` already exists, activate it instead of recreating it.
 
 ## Run the experiments
+
+### Parts 1 and 2
 
 ```powershell
 python run_all.py --data-dir data/ml-1m
 ```
 
-The script:
+This script loads and explores MovieLens 1M, saves five exploratory figures, makes an 80% / 10% / 10% **chronological** train/validation/test split, tunes the recommenders on validation, and evaluates them on test. It also runs bootstrap intervals, the activity and time-period comparisons, and a 100% / 50% / 20% training-data ablation.
 
-1. Loads the MovieLens 1M ratings, movie catalogue and user metadata.
-2. Prints dataset statistics and generates five exploratory plots.
-3. Creates a global chronological **80% train / 10% validation / 10% test** split and reports cold-start statistics.
-4. Evaluates two Most Popular variants (all ratings; ratings of 4 or 5 stars).
-5. Tunes item-based kNN on validation using cosine or adjusted-cosine similarity, neighbourhood size and shrinkage.
-6. Selects the kNN configuration with the highest validation **NDCG@10**, then evaluates all three models on the test set.
-
-The evaluation considers users with at least **five training ratings** and at least **one relevant held-out rating** (4 or 5 stars). It excludes already-rated training movies and reports **Precision@10, Recall@10, NDCG@10 and catalogue coverage**.
-
-The script prints numerical results to the terminal. It **does not currently write the results template spreadsheet or a results CSV automatically**.
-
-**Quick run** (uses the previously selected item-kNN settings instead of repeating its validation search):
+To skip the repeated Part 1 item-kNN tuning search, run:
 
 ```powershell
 python run_all.py --data-dir data/ml-1m --quick
 ```
 
-Both options still run the Part 2 tuning, final evaluations, confidence intervals, user-group analysis, early/late analysis, and sparsity experiments. **Quick mode skips only the Part 1 item-kNN tuning search**, so it may still take some time.
+**Note:** Quick mode skips *only* the Part 1 item-kNN tuning search. Part 2 tuning, tests and ablations still run, so it is not an instant check.
 
-## Project structure
+### Part 3: MMR diversity re-ranking
+
+```powershell
+python run_part3.py --data-dir data/ml-1m
+```
+
+Part 3 uses **Most Popular (Positive)** as the base recommender and applies **Maximal Marginal Relevance (MMR)** to its top **500 unseen candidates per user**, recommending ten movies. Similarity is cosine similarity between movie **multi-hot genre vectors**; diversity is measured as **1 − genre cosine similarity**. The trade-off parameter is swept over **λ = 0, 0.25, 0.50, 0.75, 1.00** on validation. Based on the validation trade-off, **λ = 0.75** is selected for the test comparison against the original ranking (λ = 1.00).
+
+Part 3 reports Precision@10, Recall@10, NDCG@10, intra-list diversity (ILD), catalogue coverage, Gini coefficient of recommendation frequencies, and genre calibration error.
+
+### Automatic CSV and figure outputs
+
+Both scripts automatically maintain the **same root-level `results.csv`**:
+
+- `run_all.py` updates Part 1 and 2 rows (including model tuning, final tests, bootstrap and subgroup results).
+- `run_part3.py` updates Part 3 rows while preserving Parts 1 and 2.
+- Rerunning a part **replaces its rows rather than duplicating them**. Running Part 1/2 in `--quick` mode preserves previously saved item-kNN tuning rows.
+- If an existing `results.csv` uses an older column layout, the exporter backs it up as `results_before_automation.csv` before using the new format. This backup is **optional** and not needed for submission after verification.
+
+After a full Parts 1–3 run, the cumulative file contains **74 experiment records** (18 from Part 1, 49 from Part 2 and 7 from Part 3). The scripts also create:
+
+```text
+results/
+├── part3_track_a_results.csv
+└── figures/
+    ├── ratings_per_user.png
+    ├── ratings_per_movie.png
+    ├── rating_distribution.png
+    ├── movie_long_tail.png
+    ├── rating_activity_over_time.png
+    └── part3_accuracy_diversity.png
+```
+
+The **course Excel results workbook is not written automatically**: `results.csv` is an experiment log, and the completed official Results Sheet is maintained in `report/` separately.
+
+## Project organization
 
 ```text
 .
-├── data/                     # Put the ml-1m/ dataset here
+├── data/ml-1m/                     # Local MovieLens data (not committed)
+├── report/                         # Cumulative Word report and Results Sheet
+├── results.csv                     # Automatic cumulative results for Parts 1–3
 ├── results/
-│   └── figures/              # Figures created by the script
+│   ├── figures/                    # EDA and Part 3 figures
+│   └── part3_track_a_results.csv   # Separate Part 3 log
 ├── src/
-│   ├── load_data.py          # Load the MovieLens data
-│   ├── data_analysis.py      # Data statistics and plots
-│   ├── data_split.py         # Chronological split and cold-start analysis
-│   ├── baselines.py          # Most Popular models
-│   ├── item_knn.py           # Item-based collaborative filtering
-│   ├── content_based.py      # Content-based recommendations
-│   ├── user_knn.py           # User-based collaborative filtering
-│   ├── hybrid.py             # Hybrid recommendations
-│   └── evaluation.py         # Evaluation metrics and bootstrap intervals
-├── run_all.py                # Run the Part 1 and Part 2 experiments
+│   ├── load_data.py                # Load MovieLens data
+│   ├── data_analysis.py            # Statistics and exploratory plots
+│   ├── data_split.py               # Chronological split and cold-start analysis
+│   ├── baselines.py                # Popularity baselines
+│   ├── item_knn.py                 # Item-based collaborative filtering
+│   ├── user_knn.py                 # User-based collaborative filtering
+│   ├── content_based.py            # Content-based user profiles
+│   ├── hybrid.py                   # Content + popularity rank hybrid
+│   ├── evaluation.py               # Accuracy metrics and bootstrap CIs
+│   ├── diversity.py                # MMR and diversity/bias metrics
+│   └── results_export.py           # Cumulative CSV writer
+├── run_all.py                      # Parts 1 and 2 experiments
+├── run_part3.py                    # Part 3 experiment and frontier plot
 ├── requirements.txt
 └── README.md
 ```
 
-The five figures generated in `results/figures/` are:
+## Evaluation protocol
 
-- `ratings_per_user.png`
-- `ratings_per_movie.png`
-- `rating_distribution.png`
-- `movie_long_tail.png`
-- `rating_activity_over_time.png`
+- **Chronological split:** 800,168 training, 100,020 validation and 100,021 test ratings.
+- **Relevant movie:** a held-out rating of **4 or 5** stars.
+- **Eligible user:** at least five training ratings and at least one relevant held-out movie (490 validation users, 986 test users).
+- **Top-10 evaluation:** exclude movies the user rated in training, report Precision@10, Recall@10, NDCG@10 and coverage.
+- **Parameter selection:** using validation only; use the test set for final evaluation.
+- **Variability:** 1,000 user-level bootstrap samples with seed 42, including a paired NDCG difference for Most Popular (Positive) versus item-kNN.
+- **Ablation:** nested 100%, 50% and 20% training samples with seed 42, evaluated on a fixed set of 896 eligible test users.
 
-### Part 1
+## Part 1 and Part 2 models
 
-- Explore the MovieLens dataset and examine cold-start cases.
-- Make a **global chronological split**: 80% training (800,168 ratings), 10% validation (100,020), and 10% testing (100,021).
-- Compare **Most Popular (All)**, **Most Popular (Positive)** (ratings of 4 or 5), and **item-based kNN**.
-- Tune item-kNN on validation using cosine or adjusted-cosine similarity, neighbour counts, and shrinkage. The chosen settings are **adjusted cosine, 10 neighbours, shrinkage 5.0**.
+The six models and their final settings are:
 
-### Part 2
+1. **Most Popular (All):** ranks the catalogue by training interaction counts.
+2. **Most Popular (Positive):** counts only training ratings ≥4.
+3. **Item-based kNN:** adjusted cosine similarity; **10 neighbours**, **shrinkage 5.0** (tuned on validation).
+4. **Content-based (self-implemented):** genre and release-decade movie features; **decade weight 0.5**.
+5. **User-based kNN:** cosine similarity; **10 neighbours**.
+6. **Hybrid:** blends the content and positive-popularity ranks; **content weight 0.25** and popularity weight 0.75.
 
-Three more recommenders were added:
-
-- **Content-based (self-implemented):** Builds user profiles using movie genres and release decades. The selected decade weight is **0.5** (validation search: 0.0, 0.5, 1.0).
-- **User-kNN:** Recommends movies based on ratings from similar users. The selected number of neighbours is **10** (validation search: 10, 20, 50).
-- **Hybrid:** Combines the content-based and positive-popularity rankings. The selected content weight is **0.25**, with **0.75** weight on popularity (validation search: 0.25, 0.5, 0.75).
-
-Part 2 also includes:
-
-- **95% bootstrap confidence intervals** for NDCG@10, plus a paired comparison of the positive-popularity baseline against item-kNN.
-- Results for **lower-activity and higher-activity users**, based on their number of training ratings.
-- A comparison of the **early and late** halves of the test interactions.
-- **Sparsity experiments** using 100%, 50%, and 20% of the training interactions, evaluating the same eligible test users across all three settings.
-
-### Evaluation rules
-
-- A relevant movie is one rated **4 or 5 stars** in the held-out data.
-- Evaluation includes users with **at least five training ratings** and at least one relevant held-out movie.
-- Movies already rated in training are excluded from recommendations.
-- Metrics are **Precision@10**, **Recall@10**, **NDCG@10**, and **catalogue coverage**.
-- Hyperparameters are selected using **validation data**, then final performance is measured on the **test set**.
-
-## Final test results
-
-These are the Part 1 and Part 2 results for **986 eligible test users**.
+### Main test results (986 eligible users)
 
 | Model | Precision@10 | Recall@10 | NDCG@10 | Coverage |
 |---|---:|---:|---:|---:|
@@ -137,35 +146,38 @@ These are the Part 1 and Part 2 results for **986 eligible test users**.
 | User-kNN | 0.0620 | 0.0164 | 0.0679 | 34.77% |
 | Hybrid | 0.1262 | 0.0345 | 0.1386 | 9.45% |
 
-The positive-popularity baseline has the highest ranking accuracy, while content-based filtering covers the largest part of the catalogue. The paired NDCG@10 difference between positive popularity and item-kNN is **0.0162**, with a **95% confidence interval of [0.0053, 0.0275]**.
+The positive-popularity baseline attained the best NDCG@10, while content-based recommendations covered the largest fraction of the catalogue. The paired positive-popularity minus item-kNN NDCG difference was **0.0162**, with a **95% bootstrap CI [0.0053, 0.0275]**.
 
-In the sparsity test, the NDCG@10 results were:
+At 20% training interactions (same 896 evaluation users), the hybrid had **NDCG@10 = 0.0870**, close to positive-popularity at **0.0878**, while item-kNN fell to **0.0323**.
 
-| Model | 100% train | 50% train | 20% train |
-|---|---:|---:|---:|
-| Most Popular (All) | 0.1821 | 0.1023 | 0.0791 |
-| Most Popular (Positive) | 0.1927 | 0.1108 | 0.0878 |
-| Item-kNN | 0.1761 | 0.1008 | 0.0323 |
-| Content-based | 0.0240 | 0.0216 | 0.0219 |
-| User-kNN | 0.0612 | 0.0714 | 0.0648 |
-| Hybrid | 0.1336 | 0.0922 | 0.0870 |
+## Part 3: Accuracy, diversity, and popularity bias
 
-These sparsity values use the same **896 eligible test users** at each training-data level, so they are slightly different from the main full-data test results.
+The selected MMR parameter **λ = 0.75** balances relevance against genre similarity. It is compared with the unmodified popularity baseline (**λ = 1.00**) on the final test set:
 
-## Reproducibility
+| Metric | Popular baseline (λ=1.00) | MMR (λ=0.75) |
+|---|---:|---:|
+| Precision@10 | **0.1815** | 0.1802 |
+| Recall@10 | **0.0533** | 0.0525 |
+| NDCG@10 | **0.1969** | 0.1960 |
+| Intra-list diversity (ILD) | 0.6808 | **0.7704** |
+| Catalogue coverage | 3.32% | **4.28%** |
+| Gini | 0.9916 | **0.9912** |
+| Genre calibration error | 0.4775 | **0.4423** |
 
-- The main train/validation/test split is chronological, with no random splitting.
-- The **random seed is 42** for training-data subsampling and bootstrap confidence intervals.
-- The bootstrap calculation uses **1,000 samples**.
-- All paths in the run commands are relative to the project folder.
-- `run_all.py` prints its numerical results to the terminal and saves data-exploration figures, but **does not automatically export `results.csv` or fill the course Excel template**. The required results file and completed spreadsheet were added separately when preparing the submission.
+MMR improved ILD by **13.2% relative** and coverage by **28.7% relative**, while test NDCG fell by **0.0009 absolute** (approximately 0.46% relative). The Gini coefficient remains close to 1, so exposure is still highly concentrated. The 500-candidate popularity pool also limits how much of the long tail the re-ranker can reach.
 
-**Current limitation:** The popularity, content-based, user-kNN, and hybrid recommenders can rank the full movie catalogue, but the current **item-kNN** implementation only returns training movies with positive similarity support. Its smaller candidate set means the models are not yet fully comparable under a strict full-catalogue evaluation. Cold-start users are also excluded from the ranking evaluation.
+![Validation accuracy-diversity trade-off](results/figures/part3_accuracy_diversity.png)
 
-## AI use
+## Limitations and reproducibility notes
 
-ChatGPT was used for conceptual explanations, some code implementation and debugging support, code cleanup, and drafting documentation.
+The original dataset has strong temporal imbalance and many new users in later splits. Ranking results exclude users with no training history. **Item-kNN currently scores only training-observed candidates with positive similarity support**, whereas the popularity, content-based, user-kNN and hybrid models can rank the entire catalogue. Item-kNN therefore does not yet satisfy strict full-catalogue candidate comparability. This limitation is documented in the report.
+
+To reproduce the reported results, use the original MovieLens 1M files, the same chronological split, and the parameter settings above. The saved CSVs, figures, and cumulative report are provided for inspection.
+
+## Use of AI assistants
+
+ChatGPT (OpenAI) was used for conceptual explanations, assistance with some Python implementation and debugging, script cleanup, automated CSV export, and documentation revisions. The project report includes a separate AI-use statement.
 
 ## Author
 
-Youssef Zougari-Belkhayat — individual project.
+Youssef Zougari-Belkhayat — individual project (Group 20).

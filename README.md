@@ -83,8 +83,6 @@ results/
     └── part3_accuracy_diversity.png
 ```
 
-The **course Excel results workbook is not written automatically**: `results.csv` is an experiment log, and the completed official Results Sheet is maintained in `report/` separately.
-
 ### Presentation figures
 
 The additional charts used in the project presentation can be recreated directly from the saved `results.csv` and the local MovieLens dataset (without retraining the recommenders):

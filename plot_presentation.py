@@ -1,9 +1,9 @@
-"""Recreate the project presentation charts from saved experiment results.
+"""Recreate model comparison and Part 3 presentation charts from results.csv.
 
 Run from the repository root:
-    python plot_presentation.py --data-dir data/ml-1m
+    python plot_presentation.py
 
-This reads results.csv and MovieLens data; it does NOT retrain any models.
+This reads results.csv and does NOT retrain any models.
 Figures are saved under results/figures/.
 """
 
@@ -143,44 +143,10 @@ def plot_accuracy_diversity(results, out_dir):
     plt.close(fig)
 
 
-def plot_dataset_overview(data_dir, out_dir):
-    """Slide 2: four exploratory plots in one figure, using the raw dataset."""
-    # Same file format as src/load_data.py; read directly to keep this script standalone.
-    ratings = pd.read_csv(
-        data_dir / "ratings.dat", sep="::", engine="python", encoding="latin-1",
-        names=["user_id", "movie_id", "rating", "timestamp"],
-    )
-    movies = pd.read_csv(
-        data_dir / "movies.dat", sep="::", engine="python", encoding="latin-1",
-        names=["movie_id", "title", "genre"],
-    )
-    users = pd.read_csv(
-        data_dir / "users.dat", sep="::", engine="python", encoding="latin-1",
-        names=["user_id", "gender", "age", "occupation", "zip_code"],
-    )
-    user_counts = ratings.groupby("user_id").size().reindex(users["user_id"], fill_value=0)
-    movie_counts = ratings.groupby("movie_id").size().reindex(movies["movie_id"], fill_value=0)
-    rating_counts = ratings["rating"].value_counts().sort_index()
-
-    fig, axs = plt.subplots(2, 2, figsize=(12, 7))
-    axs[0, 0].hist(user_counts, bins=50)
-    axs[0, 0].set(title="A  Ratings per user", xlabel="Ratings per user", ylabel="Users")
-    axs[0, 1].hist(movie_counts, bins=50)
-    axs[0, 1].set(title="B  Ratings per movie", xlabel="Ratings per catalogue movie", ylabel="Movies")
-    axs[1, 0].bar(rating_counts.index, rating_counts.values)
-    axs[1, 0].set(title="C  Rating distribution", xlabel="Stars", ylabel="Ratings")
-    axs[1, 0].set_xticks([1, 2, 3, 4, 5])
-    axs[1, 1].plot(np.arange(1, len(movie_counts) + 1), np.sort(movie_counts)[::-1])
-    axs[1, 1].set(title="D  Item-popularity long tail", xlabel="Movie rank", ylabel="Rating count")
-    fig.tight_layout()
-    fig.savefig(out_dir / "dataset_characterization.png", dpi=250, facecolor="white")
-    plt.close(fig)
-
-
 def main():
     parser = argparse.ArgumentParser(description="Recreate the presentation charts.")
     parser.add_argument("--results", default="results.csv", help="Cumulative results CSV")
-    parser.add_argument("--data-dir", default="data/ml-1m", help="MovieLens 1M folder")
+    parser.add_argument("--data-dir", default="data/ml-1m", help="Unused; retained for compatibility")
     parser.add_argument("--output-dir", default="results/figures", help="Folder for PNG files")
     args = parser.parse_args()
 
@@ -192,14 +158,8 @@ def main():
     plot_sparsity(results, output_dir)
     plot_accuracy_diversity(results, output_dir)
 
-    data_dir = Path(args.data_dir)
-    if all((data_dir / name).exists() for name in ("ratings.dat", "movies.dat", "users.dat")):
-        plot_dataset_overview(data_dir, output_dir)
-    else:
-        print(f"Dataset not found at {data_dir}; skipped dataset_characterization.png")
-
     print(f"Saved presentation plots in {output_dir.resolve()}")
-    for name in ["dataset_characterization.png", "model_accuracy.png", "model_coverage.png", "sparsity_ablation.png", "part3_accuracy_diversity.png"]:
+    for name in ["model_accuracy.png", "model_coverage.png", "sparsity_ablation.png", "part3_accuracy_diversity.png"]:
         if (output_dir / name).exists():
             print(" -", name)
 
